@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>감열지 문장 카드 & 영수증 생성기 v5</title>
+
+  <!-- 무료 한글/일본어/중국어/타자기 웹폰트 (Google Fonts CDN) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Gowun+Batang:wght@400;700&family=Noto+Sans+JP:wght@500;700&family=Noto+Sans+SC:wght@500;700&family=Noto+Serif+JP:wght@500;700&family=Noto+Serif+KR:wght@400;600;700&family=Noto+Serif+SC:wght@500;700&family=Special+Elite&display=swap" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: 'RIDIBatang';
+      src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_twelve@1.0/RIDIBatang.woff') format('woff');
+      font-weight: normal;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'DungGeunMo';
+      src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.woff') format('woff');
+      font-weight: normal;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'Pretendard';
+      src: url('https://fastly.jsdelivr.net/gh/Project-Noonnu/noonfonts_2107@1.1/Pretendard-Medium.woff') format('woff');
+      font-weight: 500;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'D2Coding';
+      src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_three@1.0/D2Coding.woff') format('woff');
+      font-weight: normal;
+      font-style: normal;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f4f1ea;
+      color: #222;
+      display: flex;
+      justify-content: center;
+    }
+    .app {
+      width: 100%;
+      max-width: 1000px;
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .app { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: #fff;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 0.7rem;
+      background: #fef3c7;
+      color: #92400e;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-weight: 700;
+    }
+    .subtitle {
+      margin: 0 0 14px;
+      font-size: 0.85rem;
+      color: #666;
+    }
+    /* 모드 전환 탭 */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding: 5px;
+      background: #f1f5f9;
+      border-radius: 10px;
+    }
+    .mode-tab {
+      padding: 9px 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: #64748b;
+      transition: all 0.15s ease;
+    }
+    .mode-tab.active {
+      background: #fff;
+      color: #0f766e;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .hidden { display: none !important; }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .preset-btn {
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border-radius: 99px;
+      border: 1px solid #d4d4d4;
+      background: #fafafa;
+      color: #333;
+      cursor: pointer;
+    }
+    .preset-btn:hover {
+      background: #1e293b;
+      color: #fff;
+      border-color: #1e293b;
+    }
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin: 12px 0 6px;
+      color: #444;
+    }
+    textarea, input[type="text"], input[type="number"], select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #d4d4d4;
+      border-radius: 8px;
+      font-size: 0.93rem;
+      font-family: inherit;
+    }
+    textarea {
+      min-height: 115px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr 1fr;
+      gap: 10px;
+    }
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    input[type="range"] { flex: 1; }
+    .val {
+      font-size: 0.8rem;
+      min-width: 44px;
+      text-align: right;
+      color: #555;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 9px 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .check-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      cursor: pointer;
+    }
+    .check-row span {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #334155;
+    }
+    /* 영수증 항목 리스트 */
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .item-row {
+      display: grid;
+      grid-template-columns: 1fr 56px 90px 30px;
+      gap: 6px;
+      align-items: center;
+    }
+    .item-row input {
+      padding: 7px 8px;
+      font-size: 0.86rem;
+    }
+    .btn-del {
+      border: none;
+      background: #fee2e2;
+      color: #b91c1c;
+      border-radius: 6px;
+      height: 33px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-add {
+      margin-top: 8px;
+      width: 100%;
+      padding: 8px;
+      border: 1px dashed #94a3b8;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-add:hover { background: #e2e8f0; }
+
+    .btn-save {
+      width: 100%;
+      margin-top: 20px;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 10px;
+      background: #0f766e;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-save:active { transform: scale(0.99); }
+    .preview-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .paper {
+      background: #fff;
+      border: 1px dashed #cbd5e1;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+      line-height: 0;
+    }
+    canvas {
+      width: 384px;
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+    .note {
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: #666;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="panel">
+      <h1>감열지 문장 카드 & 영수증 <span class="badge">v5</span></h1>
+      <p class="subtitle">57mm(384px) 감열지 최적화 · PNG 저장 후 TINYprint 사진 인쇄용</p>
+
+      <!-- 모드 선택 탭 -->
+      <div class="mode-tabs">
+        <button class="mode-tab active" data-mode="receipt">🧾 영수증 / 주문서</button>
+        <button class="mode-tab" data-mode="card">📖 문장 카드</button>
+      </div>
+
+      <!-- ========== 1. 영수증 / 주문서 패널 ========== -->
+      <div id="receiptPanel">
+        <div class="grid-2">
+          <div>
+            <label for="rcTitle">상단 헤더 (테이블명 / 제목)</label>
+            <input type="text" id="rcTitle" value="[예시 주문서]" />
+          </div>
+          <div>
+            <label for="rcTime">주문시간 / 일시</label>
+            <input type="text" id="rcTime" value="2026-01-01 12:00" />
+          </div>
+        </div>
+
+        <label>수량과 항목별 총액을 입력하세요. (옵션은 앞에 <code>└</code>를 붙이면 예쁘게 들어갑니다)</label>
+        <div id="itemList" class="item-list"></div>
+        <button type="button" id="addItemBtn" class="btn-add">+ 항목 추가</button>
+
+        <div class="grid-2">
+          <div>
+            <label for="rcGuests">고객수 (하단 좌측)</label>
+            <input type="text" id="rcGuests" value="1" />
+          </div>
+          <div>
+            <label for="rcStaff">담당자 (하단 우측)</label>
+            <input type="text" id="rcStaff" value="" placeholder="비워두면 공백 표시" />
+          </div>
+        </div>
+
+        <label for="rcFontSelect">영수증 폰트</label>
+        <select id="rcFontSelect">
+          <option value="'D2Coding', 'Courier Prime', monospace">D2Coding (실제 영수증/고정폭 추천)</option>
+          <option value="'DungGeunMo', monospace">둥근모꼴 (레트로 도트 영수증)</option>
+          <option value="'Pretendard', sans-serif">프리텐다드 (깔끔한 고딕)</option>
+        </select>
+
+        <label class="check-row" for="rcShowTotal">
+          <input type="checkbox" id="rcShowTotal" checked />
+          <span>하단 합계 금액 자동 계산해서 표시하기</span>
+        </label>
+      </div>
+
+      <!-- ========== 2. 기존 문장 카드 패널 ========== -->
+      <div id="cardPanel" class="hidden">
+        <label>빠른 문장 템플릿</label>
+        <div class="preset-bar">
+          <button class="preset-btn" data-preset="novel">소설 구절</button>
+          <button class="preset-btn" data-preset="typewriter">타자기 영수증</button>
+          <button class="preset-btn" data-preset="jp">일본어 문장</button>
+          <button class="preset-btn" data-preset="cn">중국어 문장</button>
+          <button class="preset-btn" data-preset="memo">오늘의 메모</button>
+          <button class="preset-btn" data-preset="ticket">기록 티켓</button>
+        </div>
+
+        <label for="bodyText">본문</label>
+        <textarea id="bodyText">어떤 문장은 종이 위에 툭 찍혀 나오는 순간,
+기억보다 훨씬 오래 살아남는다.</textarea>
+
+        <div class="grid-2">
+          <div>
+            <label for="titleText">책 제목 / 출처</label>
+            <input type="text" id="titleText" placeholder="예: 폭풍의 언덕" value="문장 수집" />
+          </div>
+          <div>
+            <label for="authorText">저자</label>
+            <input type="text" id="authorText" placeholder="예: 에밀리 브론테" value="" />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label for="publisherText">출판사</label>
+            <input type="text" id="publisherText" placeholder="예: 민음사" value="" />
+          </div>
+          <div>
+            <label for="pageText">페이지수</label>
+            <input type="text" id="pageText" placeholder="예: p.42" value="p.42" />
+          </div>
+          <div>
+            <label for="dateText">날짜</label>
+            <input type="text" id="dateText" value="2026.12.20" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="fontSelect">폰트 선택</label>
+            <select id="fontSelect">
+              <optgroup label="한글 기본">
+                <option value="'Gowun Batang', serif">고운바탕 Bold (추천)</option>
+                <option value="'RIDIBatang', serif">리디바탕 (소설 감성)</option>
+                <option value="'Noto Serif KR', serif">노토 세리프 Bold</option>
+                <option value="'DungGeunMo', monospace">둥근모꼴 (도트/레트로)</option>
+                <option value="'Pretendard', sans-serif">프리텐다드 (고딕)</option>
+              </optgroup>
+              <optgroup label="타자기 / 고정폭">
+                <option value="'Courier Prime', 'D2Coding', monospace">Courier Prime + D2Coding</option>
+                <option value="'Special Elite', 'D2Coding', monospace">Special Elite + D2Coding</option>
+                <option value="'D2Coding', monospace">D2Coding (한글 고정폭)</option>
+              </optgroup>
+              <optgroup label="일본어 (日本語)">
+                <option value="'Noto Serif JP', 'Gowun Batang', serif">Noto Serif JP</option>
+                <option value="'Noto Sans JP', 'Pretendard', sans-serif">Noto Sans JP</option>
+              </optgroup>
+              <optgroup label="중국어 간체 (简体中文)">
+                <option value="'Noto Serif SC', 'Gowun Batang', serif">Noto Serif SC</option>
+                <option value="'Noto Sans SC', 'Pretendard', sans-serif">Noto Sans SC</option>
+              </optgroup>
+            </select>
+          </div>
+          <div>
+            <label for="metaPosSelect">출처·날짜·페이지 위치</label>
+            <select id="metaPosSelect">
+              <option value="bottom">하단 (본문 아래)</option>
+              <option value="top">상단 (본문 위)</option>
+              <option value="split">도서정보 위 / 날짜·쪽수 아래</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="alignSelect">본문 정렬</label>
+            <select id="alignSelect">
+              <option value="left">왼쪽 정렬</option>
+              <option value="center">가운데 정렬</option>
+              <option value="right">오른쪽 정렬</option>
+            </select>
+          </div>
+          <div>
+            <label for="topDividerSelect">상단 구분선</label>
+            <select id="topDividerSelect">
+              <option value="dashed">점선 (- - -)</option>
+              <option value="solid">실선 (───)</option>
+              <option value="double">이중선 (═══)</option>
+              <option value="none">없음</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="bottomDividerSelect">하단 구분선</label>
+            <select id="bottomDividerSelect">
+              <option value="none">없음</option>
+              <option value="dashed">점선 (- - -)</option>
+              <option value="solid">실선 (───)</option>
+            </select>
+          </div>
+          <div>
+            <label for="fontSizeRange">본문 글자 크기</label>
+            <div class="range-row">
+              <input type="range" id="fontSizeRange" min="16" max="34" value="24" />
+              <span id="fontSizeVal" class="val">24px</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="lineHeightRange">줄 간격 (행간)</label>
+            <div class="range-row">
+              <input type="range" id="lineHeightRange" min="1.2" max="2.2" step="0.1" value="1.5" />
+              <span id="lineHeightVal" class="val">1.5배</span>
+            </div>
+          </div>
+          <div>
+            <label for="paddingRange">기본 여백 (상/좌/우)</label>
+            <div class="range-row">
+              <input type="range" id="paddingRange" min="10" max="44" value="22" />
+              <span id="paddingVal" class="val">22px</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 공통 하단 옵션 -->
+      <label for="bottomPaddingRange">하단 여백 (절취선 위 여유)</label>
+      <div class="range-row">
+        <input type="range" id="bottomPaddingRange" min="16" max="100" value="36" />
+        <span id="bottomPaddingVal" class="val">36px</span>
+      </div>
+
+      <label class="check-row" for="cutLineCheck">
+        <input type="checkbox" id="cutLineCheck" checked />
+        <span>맨 아래 절취선 (✂ - - -) 추가하기</span>
+      </label>
+
+      <button id="saveBtn" class="btn-save">고화질 PNG 이미지 저장</button>
+      <p class="note">
+        * 저장된 PNG 파일을 <b>TINYprint</b> 앱의 <b>사진 인쇄</b>로 불러오면 인쇄할 수 있습니다.
+      </p>
+    </div>
+
+    <div class="panel preview-wrap">
+      <div class="paper">
+        <canvas id="canvas" width="384" height="400"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WIDTH = 384;
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    let currentMode = 'receipt';
+
+    // 기본 영수증 예시 항목 (올려주신 사진 구성)
+    let receiptItems = [
+      { name: '따뜻한 차', qty: '2', price: '6000' },
+      { name: '  └레몬 추가', qty: '1', price: '0' },
+      { name: '버터 쿠키', qty: '1', price: '2000' }
+    ];
+
+    const presets = {
+      novel: {
+        body: '어떤 문장은 종이 위에 툭 찍혀 나오는 순간,\n기억보다 훨씬 오래 살아남는다.',
+        title: '문장 수집 노트', author: '', publisher: '', page: 'p.42', date: '2026.12.20',
+        font: "'Gowun Batang', serif", align: 'left', metaPos: 'bottom', topDiv: 'dashed', bottomDiv: 'none', cutLine: true
+      },
+      typewriter: {
+        body: 'BOOK ARCHIVE #042\nToday\'s favorite sentence\nrecorded on thermal paper.',
+        title: 'TYPEWRITER NOTE', author: '', publisher: '', page: '01', date: '2026.12.20',
+        font: "'Courier Prime', 'D2Coding', monospace", align: 'left', metaPos: 'split', topDiv: 'dashed', bottomDiv: 'dashed', cutLine: true
+      },
+      jp: {
+        body: '静かな夜に、\nお気に入りの一文を紙に残す。',
+        title: '読書ノート', author: '', publisher: '', page: 'p.18', date: '2026.12.20',
+        font: "'Noto Serif JP', 'Gowun Batang', serif", align: 'left', metaPos: 'bottom', topDiv: 'solid', bottomDiv: 'none', cutLine: true
+      },
+      cn: {
+        body: '慢慢来，比较快。\n把喜欢的句子印在纸上。',
+        title: '读书笔记', author: '', publisher: '', page: 'p.24', date: '2026.12.20',
+        font: "'Noto Serif SC', 'Gowun Batang', serif", align: 'left', metaPos: 'bottom', topDiv: 'solid', bottomDiv: 'none', cutLine: true
+      },
+      memo: {
+        body: '[오늘의 기록]\n- 따뜻한 차 한 잔 마시기\n- 좋았던 문장 한 줄 옮겨 적기\n- 내일을 위해 일찍 쉬기',
+        title: 'DAILY MEMO', author: '', publisher: '', page: '', date: '2026.12.20',
+        font: "'Pretendard', sans-serif", align: 'left', metaPos: 'top', topDiv: 'solid', bottomDiv: 'dashed', cutLine: true
+      },
+      ticket: {
+        body: 'NO. 001\n수원화성 종주 기념\n화서문 → 팔달문 완주',
+        title: 'ARCHIVE TICKET', author: '', publisher: '', page: '01/10', date: '2026.12.20',
+        font: "'DungGeunMo', monospace", align: 'center', metaPos: 'split', topDiv: 'dashed', bottomDiv: 'dashed', cutLine: true
+      }
+    };
+
+    const el = {
+      receiptPanel: document.getElementById('receiptPanel'),
+      cardPanel: document.getElementById('cardPanel'),
+      rcTitle: document.getElementById('rcTitle'),
+      rcTime: document.getElementById('rcTime'),
+      rcGuests: document.getElementById('rcGuests'),
+      rcStaff: document.getElementById('rcStaff'),
+      rcFontSelect: document.getElementById('rcFontSelect'),
+      rcShowTotal: document.getElementById('rcShowTotal'),
+      itemList: document.getElementById('itemList'),
+      addItemBtn: document.getElementById('addItemBtn'),
+
+      bodyText: document.getElementById('bodyText'),
+      titleText: document.getElementById('titleText'),
+      authorText: document.getElementById('authorText'),
+      publisherText: document.getElementById('publisherText'),
+      pageText: document.getElementById('pageText'),
+      dateText: document.getElementById('dateText'),
+      fontSelect: document.getElementById('fontSelect'),
+      metaPosSelect: document.getElementById('metaPosSelect'),
+      alignSelect: document.getElementById('alignSelect'),
+      topDividerSelect: document.getElementById('topDividerSelect'),
+      bottomDividerSelect: document.getElementById('bottomDividerSelect'),
+      fontSizeRange: document.getElementById('fontSizeRange'),
+      lineHeightRange: document.getElementById('lineHeightRange'),
+      paddingRange: document.getElementById('paddingRange'),
+      bottomPaddingRange: document.getElementById('bottomPaddingRange'),
+      cutLineCheck: document.getElementById('cutLineCheck'),
+      fontSizeVal: document.getElementById('fontSizeVal'),
+      lineHeightVal: document.getElementById('lineHeightVal'),
+      paddingVal: document.getElementById('paddingVal'),
+      bottomPaddingVal: document.getElementById('bottomPaddingVal'),
+      saveBtn: document.getElementById('saveBtn')
+    };
+
+    // 모드 탭 전환
+    document.querySelectorAll('.mode-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentMode = tab.dataset.mode;
+        if (currentMode === 'receipt') {
+          el.receiptPanel.classList.remove('hidden');
+          el.cardPanel.classList.add('hidden');
+        } else {
+          el.receiptPanel.classList.add('hidden');
+          el.cardPanel.classList.remove('hidden');
+        }
+        render();
+      });
+    });
+
+    // 영수증 항목 UI 그리기
+    function renderItemInputs() {
+      el.itemList.innerHTML = '';
+      receiptItems.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'item-row';
+
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.value = item.name;
+        nameInput.placeholder = '메뉴명';
+        nameInput.addEventListener('input', (e) => {
+          receiptItems[idx].name = e.target.value;
+          render();
+        });
+
+        const qtyInput = document.createElement('input');
+        qtyInput.type = 'text';
+        qtyInput.value = item.qty;
+        qtyInput.placeholder = '수량';
+        qtyInput.style.textAlign = 'center';
+        qtyInput.addEventListener('input', (e) => {
+          receiptItems[idx].qty = e.target.value;
+          render();
+        });
+
+        const priceInput = document.createElement('input');
+        priceInput.type = 'text';
+        priceInput.value = item.price;
+        priceInput.placeholder = '총액';
+        priceInput.style.textAlign = 'right';
+        priceInput.addEventListener('input', (e) => {
+          receiptItems[idx].price = e.target.value;
+          render();
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-del';
+        delBtn.textContent = '×';
+        delBtn.addEventListener('click', () => {
+          receiptItems.splice(idx, 1);
+          renderItemInputs();
+          render();
+        });
+
+        row.appendChild(nameInput);
+        row.appendChild(qtyInput);
+        row.appendChild(priceInput);
+        row.appendChild(delBtn);
+        el.itemList.appendChild(row);
+      });
+    }
+
+    el.addItemBtn.addEventListener('click', () => {
+      receiptItems.push({ name: '새 메뉴', qty: '1', price: '0' });
+      renderItemInputs();
+      render();
+    });
+
+    function formatNumber(val) {
+      const num = Number(String(val).replace(/[^0-9.-]/g, ''));
+      if (isNaN(num) || String(val).trim() === '') return val;
+      return num.toLocaleString('ko-KR');
+    }
+
+    function drawDashedLine(y, pad = 14, width = 1.5, dash = [5, 4]) {
+      ctx.save();
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = width;
+      ctx.setLineDash(dash);
+      ctx.beginPath();
+      ctx.moveTo(pad, y);
+      ctx.lineTo(WIDTH - pad, y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawDivider(y, pad, style) {
+      ctx.save();
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 2;
+      if (style === 'dashed') ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.moveTo(pad, y);
+      ctx.lineTo(WIDTH - pad, y);
+      ctx.stroke();
+      if (style === 'double') {
+        ctx.beginPath();
+        ctx.moveTo(pad, y + 5);
+        ctx.lineTo(WIDTH - pad, y + 5);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawCutLine(y) {
+      ctx.save();
+      ctx.fillStyle = '#000000';
+      ctx.font = '14px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('✂', 8, y);
+
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(28, y);
+      ctx.lineTo(WIDTH - 10, y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // ========== 영수증 렌더링 ==========
+    function renderReceipt() {
+      const pad = 16;
+      const bottomPad = Number(el.bottomPaddingRange.value);
+      const showCutLine = el.cutLineCheck.checked;
+      const showTotal = el.rcShowTotal.checked;
+      const font = el.rcFontSelect.value;
+
+      el.bottomPaddingVal.textContent = `${bottomPad}px`;
+
+      const rowH = 27;
+      const lineGap = 16;
+
+      // 높이 사전 계산
+      let height = 28;        // 상단 여백
+      height += 42;           // [예시 주문서]
+      height += lineGap;      // 점선
+      height += 28;           // [주문시간 : ...]
+      height += lineGap;      // 점선
+      height += 26;           // 메뉴명 / 수량 / 금액 헤더
+      height += lineGap;      // 점선
+      height += Math.max(1, receiptItems.length) * rowH + 8; // 항목들
+      height += lineGap;      // 점선
+      if (showTotal) {
+        height += 30;         // 합계 줄
+        height += lineGap;    // 점선
+      }
+      height += 26;           // 하단 주문시간
+      height += 26;           // 고객수 / 담당자
+      height += bottomPad;
+      if (showCutLine) height += 26;
+
+      canvas.height = Math.ceil(height);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, WIDTH, canvas.height);
+      ctx.fillStyle = '#000000';
+      ctx.textBaseline = 'top';
+
+      let y = 26;
+
+      // 1. 상단 헤더 (크게, 가운데 정렬)
+      ctx.font = `700 32px ${font}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(el.rcTitle.value, WIDTH / 2, y);
+      y += 46;
+
+      // 점선
+      drawDashedLine(y, pad);
+      y += 12;
+
+      // 2. 주문시간 (상단)
+      const timeStr = el.rcTime.value.trim();
+      ctx.font = `600 18px ${font}`;
+      ctx.textAlign = 'left';
+      ctx.fillText(`[주문시간 : ${timeStr}]`, pad, y);
+      y += 28;
+
+      // 점선
+      drawDashedLine(y, pad);
+      y += 12;
+
+      // 3. 컬럼 헤더
+      const qtyX = 262;
+      const priceX = WIDTH - pad;
+      ctx.font = `600 18px ${font}`;
+      ctx.textAlign = 'left';
+      ctx.fillText('메뉴명', pad, y);
+      ctx.textAlign = 'right';
+      ctx.fillText('수량', qtyX, y);
+      ctx.fillText('금액', priceX, y);
+      y += 26;
+
+      // 점선
+      drawDashedLine(y, pad);
+      y += 12;
+
+      // 4. 항목 리스트
+      let totalPrice = 0;
+      ctx.font = `500 18px ${font}`;
+      receiptItems.forEach(item => {
+        const cleanNum = Number(String(item.price).replace(/[^0-9.-]/g, ''));
+        if (!isNaN(cleanNum)) totalPrice += cleanNum;
+
+        ctx.textAlign = 'left';
+        ctx.fillText(item.name, pad, y);
+
+        ctx.textAlign = 'right';
+        ctx.fillText(item.qty, qtyX, y);
+        ctx.fillText(formatNumber(item.price), priceX, y);
+        y += rowH;
+      });
+      y += 6;
+
+      // 점선
+      drawDashedLine(y, pad);
+      y += 12;
+
+      // 5. 합계 (옵션)
+      if (showTotal) {
+        ctx.font = `700 20px ${font}`;
+        ctx.textAlign = 'left';
+        ctx.fillText('합 계', pad, y);
+        ctx.textAlign = 'right';
+        ctx.fillText(`${totalPrice.toLocaleString('ko-KR')}원`, priceX, y);
+        y += 30;
+
+        drawDashedLine(y, pad);
+        y += 12;
+      }
+
+      // 6. 하단 주문시간 + 고객수/담당자
+      ctx.font = `500 17px ${font}`;
+      ctx.textAlign = 'left';
+      ctx.fillText(`[주문시간 : ${timeStr}]`, pad, y);
+      y += 26;
+
+      ctx.fillText(`[고객수] ${el.rcGuests.value}`, pad, y);
+      ctx.fillText(`[담당자 : ${el.rcStaff.value}]`, 185, y);
+
+      if (showCutLine) {
+        drawCutLine(canvas.height - 15);
+      }
+    }
+
+    // ========== 기존 문장 카드 렌더링 ==========
+    function wrapText(text, maxWidth, font) {
+      ctx.font = font;
+      const lines = [];
+      for (const p of text.split('\n')) {
+        if (p === '') { lines.push(''); continue; }
+        let current = '';
+        for (const ch of p) {
+          const test = current + ch;
+          if (ctx.measureText(test).width > maxWidth && current !== '') {
+            lines.push(current);
+            current = ch;
+          } else {
+            current = test;
+          }
+        }
+        if (current) lines.push(current);
+      }
+      return lines;
+    }
+
+    function getWeight(font) {
+      if (font.includes('Special Elite') || (font.includes('D2Coding') && !font.includes('Courier'))) return '400';
+      if (font.includes('Gowun Batang') || font.includes('Noto Serif') || font.includes('Noto Sans') || font.includes('Courier Prime')) {
+        return '700';
+      }
+      return '400';
+    }
+
+    function renderCard() {
+      const font = el.fontSelect.value;
+      const align = el.alignSelect.value;
+      const metaPos = el.metaPosSelect.value;
+      const topDiv = el.topDividerSelect.value;
+      const bottomDiv = el.bottomDividerSelect.value;
+      const fontSize = Number(el.fontSizeRange.value);
+      const lineHeight = Number(el.lineHeightRange.value);
+      const pad = Number(el.paddingRange.value);
+      const bottomPad = Number(el.bottomPaddingRange.value);
+      const showCutLine = el.cutLineCheck.checked;
+
+      const titleVal = el.titleText.value.trim();
+      const authorVal = el.authorText.value.trim();
+      const publisherVal = el.publisherText.value.trim();
+      const pageVal = el.pageText.value.trim();
+      const dateVal = el.dateText.value.trim();
+
+      let bookMeta = titleVal;
+      if (authorVal) bookMeta = bookMeta ? `${bookMeta} · ${authorVal}` : authorVal;
+      if (publisherVal) bookMeta = bookMeta ? `${bookMeta} (${publisherVal})` : publisherVal;
+
+      const rightMeta = [pageVal, dateVal].filter(Boolean).join(' · ');
+      const hasBook = Boolean(bookMeta);
+      const hasRight = Boolean(rightMeta);
+      const hasMeta = hasBook || hasRight;
+
+      el.fontSizeVal.textContent = `${fontSize}px`;
+      el.lineHeightVal.textContent = `${lineHeight}배`;
+      el.paddingVal.textContent = `${pad}px`;
+      el.bottomPaddingVal.textContent = `${bottomPad}px`;
+
+      const weight = getWeight(font);
+      const bodyFont = `${weight} ${fontSize}px ${font}`;
+      const metaFont = `${weight} ${Math.max(13, fontSize - 8)}px ${font}`;
+      const maxWidth = WIDTH - pad * 2;
+      const linePx = fontSize * lineHeight;
+      const metaLinePx = Math.max(18, fontSize - 2);
+
+      const lines = wrapText(el.bodyText.value, maxWidth, bodyFont);
+
+      let metaLinesCount = 0;
+      let bookLines = [];
+      let stackBottomMeta = false;
+      if (hasMeta && (metaPos === 'top' || metaPos === 'bottom')) {
+        ctx.font = metaFont;
+        const leftW = hasBook ? ctx.measureText(metaPos === 'bottom' ? `— ${bookMeta}` : bookMeta).width : 0;
+        const rightW = hasRight ? ctx.measureText(rightMeta).width : 0;
+        if (hasBook && hasRight && (leftW + rightW + 16 > maxWidth)) {
+          stackBottomMeta = true;
+          bookLines = wrapText(metaPos === 'bottom' ? `— ${bookMeta}` : bookMeta, maxWidth, metaFont);
+          metaLinesCount = bookLines.length + 1;
+        } else {
+          bookLines = hasBook ? wrapText(metaPos === 'bottom' ? `— ${bookMeta}` : bookMeta, maxWidth, metaFont) : [];
+          metaLinesCount = Math.max(bookLines.length, hasRight ? 1 : 0);
+        }
+      } else if (metaPos === 'split') {
+        bookLines = hasBook ? wrapText(`— ${bookMeta} —`, maxWidth, metaFont) : [];
+      }
+
+      let height = pad + lines.length * linePx + bottomPad;
+      if (topDiv !== 'none') height += 20;
+      if (bottomDiv !== 'none') height += 16;
+      if (metaPos === 'top' && hasMeta) height += metaLinesCount * metaLinePx + 8;
+      if (metaPos === 'bottom' && hasMeta) height += metaLinesCount * metaLinePx + 10;
+      if (metaPos === 'split') {
+        if (hasBook) height += bookLines.length * metaLinePx + 8;
+        if (hasRight) height += metaLinePx + 8;
+      }
+      if (showCutLine) height += 28;
+      height = Math.max(150, Math.ceil(height));
+
+      canvas.height = height;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, WIDTH, height);
+      ctx.fillStyle = '#000000';
+      ctx.textBaseline = 'top';
+
+      let y = pad;
+
+      if (metaPos === 'top' && hasMeta) {
+        ctx.font = metaFont;
+        if (stackBottomMeta) {
+          ctx.textAlign = 'left';
+          for (const bl of bookLines) { ctx.fillText(bl, pad, y); y += metaLinePx; }
+          if (hasRight) { ctx.textAlign = 'right'; ctx.fillText(rightMeta, WIDTH - pad, y); y += metaLinePx; }
+        } else {
+          if (hasBook) { ctx.textAlign = 'left'; ctx.fillText(bookLines[0], pad, y); }
+          if (hasRight) { ctx.textAlign = 'right'; ctx.fillText(rightMeta, WIDTH - pad, y); }
+          y += metaLinesCount * metaLinePx;
+        }
+        y += 8;
+      } else if (metaPos === 'split' && hasBook) {
+        ctx.font = metaFont;
+        ctx.textAlign = 'center';
+        for (const bl of bookLines) { ctx.fillText(bl, WIDTH / 2, y); y += metaLinePx; }
+        y += 8;
+      }
+
+      if (topDiv !== 'none') {
+        drawDivider(y, pad, topDiv);
+        y += 18;
+      }
+
+      ctx.font = bodyFont;
+      ctx.textAlign = align;
+      const x = align === 'left' ? pad : align === 'center' ? WIDTH / 2 : WIDTH - pad;
+      for (const line of lines) {
+        ctx.fillText(line, x, y);
+        y += linePx;
+      }
+
+      if (bottomDiv !== 'none') {
+        y += 8;
+        drawDivider(y, pad, bottomDiv);
+        y += 14;
+      }
+
+      if (metaPos === 'bottom' && hasMeta) {
+        y += 8;
+        ctx.font = metaFont;
+        if (stackBottomMeta) {
+          ctx.textAlign = 'left';
+          for (const bl of bookLines) { ctx.fillText(bl, pad, y); y += metaLinePx; }
+          if (hasRight) { ctx.textAlign = 'right'; ctx.fillText(rightMeta, WIDTH - pad, y); }
+        } else {
+          if (hasBook) { ctx.textAlign = 'left'; ctx.fillText(bookLines[0], pad, y); }
+          if (hasRight) { ctx.textAlign = 'right'; ctx.fillText(rightMeta, WIDTH - pad, y); }
+        }
+      } else if (metaPos === 'split' && hasRight) {
+        y += 8;
+        ctx.font = metaFont;
+        ctx.textAlign = 'right';
+        ctx.fillText(rightMeta, WIDTH - pad, y);
+      }
+
+      if (showCutLine) {
+        drawCutLine(height - 16);
+      }
+    }
+
+    function render() {
+      if (currentMode === 'receipt') renderReceipt();
+      else renderCard();
+    }
+
+    function renderAfterFont(font) {
+      const weight = getWeight(font);
+      render();
+      if (document.fonts && document.fonts.load) {
+        document.fonts.load(`${weight} 24px ${font}`).then(render).catch(() => {});
+      }
+    }
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = presets[btn.dataset.preset];
+        if (!p) return;
+        el.bodyText.value = p.body;
+        el.titleText.value = p.title;
+        el.authorText.value = p.author;
+        el.publisherText.value = p.publisher;
+        el.pageText.value = p.page;
+        el.dateText.value = p.date;
+        el.fontSelect.value = p.font;
+        el.alignSelect.value = p.align;
+        el.metaPosSelect.value = p.metaPos;
+        el.topDividerSelect.value = p.topDiv;
+        el.bottomDividerSelect.value = p.bottomDiv;
+        el.cutLineCheck.checked = p.cutLine;
+        renderAfterFont(p.font);
+      });
+    });
+
+    Object.values(el).forEach(node => {
+      if (node && ['INPUT', 'TEXTAREA', 'SELECT'].includes(node.tagName)) {
+        node.addEventListener('input', () => {
+          if (node === el.fontSelect || node === el.rcFontSelect) renderAfterFont(node.value);
+          else render();
+        });
+        node.addEventListener('change', () => {
+          if (node === el.fontSelect || node === el.rcFontSelect) renderAfterFont(node.value);
+          else render();
+        });
+      }
+    });
+
+    renderItemInputs();
+    document.fonts.ready.then(render);
+    render();
+
+    el.saveBtn.addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.download = `thermal-${currentMode}-v5-${Date.now()}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    });
+  </script>
+</body>
+</html>
